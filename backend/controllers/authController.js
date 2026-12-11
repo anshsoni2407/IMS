@@ -26,10 +26,9 @@ const registerUser = async (req, res) => {
             return res.status(400).json({ message: 'User already exists' });
         }
 
-        // Allow the first account to bootstrap the app; later public signups are staff.
-        const firstUser = (await User.countDocuments()) === 0;
-        const isInitialAdmin = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase() === normalizedEmail;
-        const user = await User.create({ name: name.trim(), email: normalizedEmail, password, role: firstUser || isInitialAdmin ? 'admin' : 'staff' });
+        // Public registration never grants privileged roles. Admins can assign roles
+        // through the protected user management endpoints.
+        const user = await User.create({ name: name.trim(), email: normalizedEmail, password, role: 'staff' });
 
         if (user) {
             res.status(201).json({

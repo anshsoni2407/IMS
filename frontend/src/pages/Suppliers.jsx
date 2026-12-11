@@ -84,9 +84,9 @@ const Suppliers = () => {
 
                         <div className="mt-4">
                             <h3 className="text-lg font-bold text-gray-900 dark:text-white">{supplier.name}</h3>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{supplier.email}</p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">{supplier.phone}</p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{supplier.address}</p>
+                            <p className="mt-1 break-words [overflow-wrap:anywhere] text-sm text-gray-500 dark:text-gray-400">{supplier.email}</p>
+                            <p className="break-words text-sm text-gray-500 dark:text-gray-400">{supplier.phone}</p>
+                            <p className="mt-2 break-words [overflow-wrap:anywhere] text-sm text-gray-500 dark:text-gray-400">{supplier.address}</p>
                         </div>
                     </motion.div>
                 ))}

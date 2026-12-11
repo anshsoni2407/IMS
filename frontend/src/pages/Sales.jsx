@@ -137,7 +137,8 @@ const Sales = () => {
                 </button>
             </div>
 
-            <div className="bg-white dark:bg-dark-card rounded-xl shadow-sm overflow-hidden">
+            <div className="min-w-0 bg-white dark:bg-dark-card rounded-xl shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm text-gray-600 dark:text-gray-300">
                     <thead className="bg-gray-50 dark:bg-gray-800 text-xs uppercase font-medium">
                         <tr>
@@ -196,6 +197,7 @@ const Sales = () => {
                         ))}
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <AnimatePresence>
