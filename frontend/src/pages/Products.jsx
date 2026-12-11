@@ -138,8 +138,8 @@ const Products = () => {
                                     <td className="px-6 py-4">
                                         <div className="flex items-center space-x-3">
                                             {product.barcode && (
-                                                <div className="w-12 h-8 bg-white border rounded p-1 flex items-center justify-center">
-                                                    <img src={product.barcode} alt="barcode" className="max-w-full max-h-full" />
+                                                <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded border bg-white p-1">
+                                                    <img src={product.barcode} alt={`Barcode for ${product.sku}`} className="h-full w-full object-contain" />
                                                 </div>
                                             )}
                                             <div>

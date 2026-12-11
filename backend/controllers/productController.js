@@ -39,12 +39,19 @@ const createProduct = async (req, res) => {
     const { name, sku, category, price, supplier, minStockLevel, ecoConfig } = req.body;
 
     try {
-        // Generate barcode if not provided
-        const barcode = await generateBarcode(sku);
+        const normalizedSku = typeof sku === 'string' ? sku.trim() : '';
+        if (!normalizedSku) {
+            return res.status(400).json({ message: 'SKU is required to generate a barcode' });
+        }
+        if (normalizedSku.length > 80 || !/^[\x20-\x7E]+$/.test(normalizedSku)) {
+            return res.status(400).json({ message: 'SKU must be 80 characters or fewer and use standard letters, numbers, or symbols' });
+        }
+
+        const barcode = await generateBarcode(normalizedSku);
 
         const product = new Product({
             name,
-            sku,
+            sku: normalizedSku,
             category,
             price,
             supplier,
