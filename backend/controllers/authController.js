@@ -113,6 +113,7 @@ const forgotPassword = async (req, res) => {
         const user = await User.findOne({ email: email?.trim().toLowerCase() });
 
         if (!user) {
+            console.info('Password reset requested for an email with no matching account.');
             return res.status(200).json({ success: true, message: 'If that email has an account, a reset link will be sent.' });
         }
 
@@ -134,13 +135,19 @@ const forgotPassword = async (req, res) => {
             auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
         });
         try {
-            await transporter.sendMail({
+            const delivery = await transporter.sendMail({
                 from: process.env.EMAIL_FROM,
                 to: user.email,
                 subject: 'Reset your Inventory Management System password',
                 text: `A password reset was requested for your account. This link expires in 10 minutes: ${resetUrl}`,
                 html: `<p>A password reset was requested for your account.</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 10 minutes.</p>`
             });
+            const recipientAccepted = (delivery.accepted || []).some(
+                (address) => String(address).toLowerCase() === user.email.toLowerCase()
+            );
+            if (!recipientAccepted) {
+                throw new Error('SMTP server did not accept the password reset recipient');
+            }
         } catch (mailError) {
             console.error('Password reset email delivery failed:', mailError.message);
             user.resetPasswordToken = undefined;

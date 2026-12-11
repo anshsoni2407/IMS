@@ -18,7 +18,7 @@ const testEmail = async () => {
 
   const mailOptions = {
     from: process.env.EMAIL_FROM,
-    to: process.env.EMAIL_USER, // Send to self
+    to: process.argv[2] || process.env.TEST_EMAIL_TO || process.env.EMAIL_USER,
     subject: "Inventory App - SMTP Test",
     text: "If you see this, your email configuration is working correctly!",
   };
