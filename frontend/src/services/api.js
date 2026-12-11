@@ -1,12 +1,17 @@
 import axios from 'axios';
 
 const API = axios.create({
-    baseURL: 'http://localhost:5005/api', // Matches backend port
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
 });
 
 // Add a request interceptor to include JWT token
 API.interceptors.request.use((config) => {
-    const user = JSON.parse(localStorage.getItem('user'));
+    let user;
+    try {
+        user = JSON.parse(localStorage.getItem('user'));
+    } catch {
+        localStorage.removeItem('user');
+    }
     if (user && user.token) {
         config.headers.Authorization = `Bearer ${user.token}`;
     }

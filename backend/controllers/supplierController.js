@@ -1,4 +1,6 @@
 const Supplier = require('../models/Supplier');
+const Product = require('../models/Product');
+const PurchaseOrder = require('../models/PurchaseOrder');
 
 // @desc    Get all suppliers
 // @route   GET /api/suppliers
@@ -61,6 +63,13 @@ const deleteSupplier = async (req, res) => {
     try {
         const supplier = await Supplier.findById(req.params.id);
         if (supplier) {
+            const [hasProducts, hasOrders] = await Promise.all([
+                Product.exists({ supplier: supplier._id }),
+                PurchaseOrder.exists({ supplier: supplier._id }),
+            ]);
+            if (hasProducts || hasOrders) {
+                return res.status(400).json({ message: 'Suppliers linked to products or purchase orders cannot be deleted' });
+            }
             await supplier.deleteOne();
             res.json({ message: 'Supplier removed' });
         } else {

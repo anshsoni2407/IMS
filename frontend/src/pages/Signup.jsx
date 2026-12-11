@@ -14,7 +14,6 @@ const Signup = () => {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState('sales team'); // Default role
     const [error, setError] = useState('');
     const { login } = useAuth();
     const navigate = useNavigate();
@@ -22,7 +21,7 @@ const Signup = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const { data } = await API.post('/auth/register', { name, email, password, role });
+            const { data } = await API.post('/auth/register', { name, email, password });
             login(data);
             navigate('/dashboard');
         } catch (err) {
@@ -130,19 +129,8 @@ const Signup = () => {
                                 onChange={(e) => setPassword(e.target.value)}
                                 className="w-full pl-12 pr-4 py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all dark:text-white shadow-sm"
                                 required
+                                minLength={8}
                             />
-                        </div>
-
-                        <div className="relative">
-                            <select
-                                value={role}
-                                onChange={(e) => setRole(e.target.value)}
-                                className="w-full px-4 py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all dark:text-white shadow-sm"
-                            >
-                                <option value="sales team">Sales Team</option>
-                                <option value="inventory_manager">Inventory Manager</option>
-                                <option value="admin">System Admin</option>
-                            </select>
                         </div>
 
                         <button

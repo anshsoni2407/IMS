@@ -17,9 +17,22 @@ const getUsers = async (req, res) => {
 // @access  Private/Admin
 const updateUser = async (req, res) => {
     try {
+        const allowedRoles = ['admin', 'inventory_manager', 'sales team', 'staff'];
+        const allowedStatuses = ['active', 'inactive'];
+        if (req.body.role && !allowedRoles.includes(req.body.role)) {
+            return res.status(400).json({ message: 'Invalid user role' });
+        }
+        if (req.body.status && !allowedStatuses.includes(req.body.status)) {
+            return res.status(400).json({ message: 'Invalid user status' });
+        }
         const user = await User.findById(req.params.id);
 
         if (user) {
+            const removesAdminAccess = user.role === 'admin' && (req.body.role && req.body.role !== 'admin' || req.body.status === 'inactive');
+            if (removesAdminAccess) {
+                const activeAdmins = await User.countDocuments({ role: 'admin', status: 'active' });
+                if (activeAdmins <= 1) return res.status(400).json({ message: 'The last active admin cannot be demoted or deactivated' });
+            }
             if (req.body.role) user.role = req.body.role;
             if (req.body.status) user.status = req.body.status;
 
@@ -48,6 +61,11 @@ const deleteUser = async (req, res) => {
         const user = await User.findById(req.params.id);
 
         if (user) {
+            if (user._id.equals(req.user._id)) return res.status(400).json({ message: 'You cannot delete your own account' });
+            if (user.role === 'admin' && user.status === 'active') {
+                const activeAdmins = await User.countDocuments({ role: 'admin', status: 'active' });
+                if (activeAdmins <= 1) return res.status(400).json({ message: 'The last active admin cannot be deleted' });
+            }
             await user.deleteOne();
             res.json({ message: 'User removed' });
         } else {

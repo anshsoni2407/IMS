@@ -4,10 +4,10 @@ const purchaseOrderSchema = new mongoose.Schema({
     supplier: { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier', required: true },
     products: [{
         product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
-        quantity: { type: Number, required: true },
-        costPrice: { type: Number, required: true }
+        quantity: { type: Number, required: true, min: 1 },
+        costPrice: { type: Number, required: true, min: 0 }
     }],
-    totalAmount: { type: Number, required: true },
+    totalAmount: { type: Number, required: true, min: 0 },
     status: {
         type: String,
         enum: ['pending', 'completed', 'cancelled'],

@@ -1,4 +1,7 @@
 const Product = require('../models/Product');
+const PurchaseOrder = require('../models/PurchaseOrder');
+const SalesOrder = require('../models/SalesOrder');
+const StockLog = require('../models/StockLog');
 const { generateBarcode } = require('../utils/barcodeGenerator');
 
 // @desc    Get all products
@@ -73,8 +76,8 @@ const updateProduct = async (req, res) => {
         if (product) {
             product.name = name || product.name;
             product.category = category || product.category;
-            product.price = price || product.price;
-            product.minStockLevel = minStockLevel || product.minStockLevel;
+            if (price !== undefined) product.price = price;
+            if (minStockLevel !== undefined) product.minStockLevel = minStockLevel;
             // Note: Quantity is not updated here, strictly through orders
             // Note: SKU not updated to maintain data integrity
             if (ecoConfig) product.ecoConfig = ecoConfig;
@@ -97,6 +100,14 @@ const deleteProduct = async (req, res) => {
         const product = await Product.findById(req.params.id);
 
         if (product) {
+            const [usedInPurchases, usedInSales, hasStockHistory] = await Promise.all([
+                PurchaseOrder.exists({ 'products.product': product._id }),
+                SalesOrder.exists({ 'products.product': product._id }),
+                StockLog.exists({ product: product._id }),
+            ]);
+            if (usedInPurchases || usedInSales || hasStockHistory) {
+                return res.status(400).json({ message: 'Products with order or stock history cannot be deleted' });
+            }
             await product.deleteOne(); // Use deleteOne() for newer Mongoose
             res.json({ message: 'Product removed' });
         } else {

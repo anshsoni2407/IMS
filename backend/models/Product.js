@@ -4,9 +4,9 @@ const productSchema = new mongoose.Schema({
     name: { type: String, required: true },
     sku: { type: String, required: true, unique: true },
     category: { type: String, required: true },
-    quantity: { type: Number, required: true, default: 0 },
-    minStockLevel: { type: Number, default: 10 }, // For low stock alerts
-    price: { type: Number, required: true },
+    quantity: { type: Number, required: true, default: 0, min: 0 },
+    minStockLevel: { type: Number, default: 10, min: 0 }, // For low stock alerts
+    price: { type: Number, required: true, min: 0 },
     supplier: { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier' },
     barcode: { type: String }, // Base64 or URL
     ecoConfig: {

@@ -21,30 +21,8 @@ const ForgotPassword = () => {
 
         try {
             const { data } = await API.post('/auth/forgotpassword', { email });
-
-            // Web3Forms Integration (Frontend Submission)
-            const web3Response = await fetch('https://api.web3forms.com/submit', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    access_key: '7412b122-a7fb-495a-94ff-f9d3ed8647c8',
-                    subject: "Password Reset Request - IMS Pro",
-                    from_name: "IMS Pro System",
-                    message: `A password reset has been requested for: ${data.data.userEmail}\n\nReset Link: ${data.data.resetUrl}\n\nPlease provide this link to the user.`
-                })
-            });
-
-            const web3Result = await web3Response.json();
-
-            if (web3Result.success) {
-                setMessage('Reset link has been sent to the administrator. Please contact them for the link.');
-                setEmail('');
-            } else {
-                setError('Link generated, but failed to notify admin. Please contact support.');
-            }
+            setMessage(data.message || 'If that email has an account, a reset link will be sent.');
+            setEmail('');
         } catch (err) {
             setError(err.response?.data?.message || 'Failed to generate reset link');
         } finally {

@@ -1,6 +1,5 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
-const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 
@@ -12,20 +11,25 @@ const generateToken = (id) => {
 // @route   POST /api/auth/register
 // @access  Public
 const registerUser = async (req, res) => {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     try {
-        const userExists = await User.findOne({ email });
+        if (!name?.trim() || !email?.trim() || typeof password !== 'string' || password.length < 8) {
+            return res.status(400).json({ message: 'Name, valid email, and a password of at least 8 characters are required' });
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+            return res.status(400).json({ message: 'Enter a valid email address' });
+        }
+        const userExists = await User.findOne({ email: normalizedEmail });
         if (userExists) {
             return res.status(400).json({ message: 'User already exists' });
         }
 
-        const user = await User.create({
-            name,
-            email,
-            password,
-            role: role || 'staff' // Default to staff
-        });
+        // Allow the first account to bootstrap the app; later public signups are staff.
+        const firstUser = (await User.countDocuments()) === 0;
+        const isInitialAdmin = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase() === normalizedEmail;
+        const user = await User.create({ name: name.trim(), email: normalizedEmail, password, role: firstUser || isInitialAdmin ? 'admin' : 'staff' });
 
         if (user) {
             res.status(201).json({
@@ -50,7 +54,10 @@ const loginUser = async (req, res) => {
     const { email, password } = req.body;
 
     try {
-        const user = await User.findOne({ email });
+        if (!email?.trim() || typeof password !== 'string') {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
+        const user = await User.findOne({ email: email.trim().toLowerCase() });
 
         if (user && (await user.matchPassword(password))) {
             if (user.status === 'inactive') {
@@ -101,10 +108,13 @@ const forgotPassword = async (req, res) => {
     const { email } = req.body;
 
     try {
-        const user = await User.findOne({ email });
+        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !process.env.EMAIL_FROM || (!process.env.EMAIL_SERVICE && !process.env.EMAIL_HOST)) {
+            return res.status(503).json({ message: 'Password reset email is not configured on the server' });
+        }
+        const user = await User.findOne({ email: email?.trim().toLowerCase() });
 
         if (!user) {
-            return res.status(404).json({ message: 'User with this email does not exist' });
+            return res.status(200).json({ success: true, message: 'If that email has an account, a reset link will be sent.' });
         }
 
         // Get reset token
@@ -113,20 +123,32 @@ const forgotPassword = async (req, res) => {
         await user.save({ validateBeforeSave: false });
 
         // Create reset URL
-        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+        const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
         const resetUrl = `${frontendUrl}/passwordreset/${resetToken}`;
 
-        const message = `You are receiving this email because you (or someone else) has requested the reset of a password. Please make a PUT request to: \n\n ${resetUrl}`;
-
-        // Return reset URL so frontend can send via Web3Forms (bypasses Pro restriction)
-        return res.status(200).json({
-            success: true,
-            data: {
-                message: 'Reset link generated',
-                resetUrl,
-                userEmail: email
-            }
+        const transporter = nodemailer.createTransport({
+            ...(process.env.EMAIL_SERVICE ? { service: process.env.EMAIL_SERVICE } : {
+                host: process.env.EMAIL_HOST,
+                port: Number(process.env.EMAIL_PORT || 587),
+                secure: process.env.EMAIL_SECURE === 'true'
+            }),
+            auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
         });
+        try {
+            await transporter.sendMail({
+                from: process.env.EMAIL_FROM,
+                to: user.email,
+                subject: 'Reset your Inventory Management System password',
+                text: `A password reset was requested for your account. This link expires in 10 minutes: ${resetUrl}`,
+                html: `<p>A password reset was requested for your account.</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 10 minutes.</p>`
+            });
+        } catch (mailError) {
+            user.resetPasswordToken = undefined;
+            user.resetPasswordExpire = undefined;
+            await user.save({ validateBeforeSave: false });
+            throw mailError;
+        }
+        return res.status(200).json({ success: true, message: 'If that email has an account, a reset link will be sent.' });
 
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -144,6 +166,9 @@ const resetPassword = async (req, res) => {
         .digest('hex');
 
     try {
+        if (typeof req.body.password !== 'string' || req.body.password.length < 8) {
+            return res.status(400).json({ message: 'Password must be at least 8 characters' });
+        }
         const user = await User.findOne({
             resetPasswordToken,
             resetPasswordExpire: { $gt: Date.now() }

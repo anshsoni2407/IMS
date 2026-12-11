@@ -190,15 +190,18 @@ You can manage this supplier in the 'Suppliers' section.`;
 
 const sendMessage = async (req, res) => {
     const { message } = req.body;
+    if (typeof message !== 'string' || !message.trim() || message.length > 2000) {
+        return res.status(400).json({ message: 'Message must be between 1 and 2000 characters' });
+    }
 
     try {
         const userMsg = await Chat.create({
             user: req.user._id,
-            message,
+            message: message.trim(),
             isBotResponse: false
         });
 
-        const botResponseText = await processMessage(message);
+        const botResponseText = await processMessage(message.trim());
 
         const botMsg = await Chat.create({
             user: req.user._id,

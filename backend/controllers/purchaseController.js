@@ -4,15 +4,35 @@ const Product = require('../models/Product');
 const StockLog = require('../models/StockLog');
 const { generateInvoicePDF } = require('../utils/generatePDF');
 
+const validateOrderItems = async (items, priceField) => {
+    if (!Array.isArray(items) || items.length === 0) return { error: 'Add at least one product' };
+    const normalized = [];
+    for (const item of items) {
+        const quantity = Number(item.quantity);
+        const price = Number(item[priceField]);
+        if (!item.product || !Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(price) || price < 0) {
+            return { error: 'Each item needs a product, positive whole-number quantity, and valid price' };
+        }
+        const product = await Product.findById(item.product);
+        if (!product) return { error: `Product not found: ${item.product}` };
+        normalized.push({ product: product._id, quantity, [priceField]: price });
+    }
+    return { items: normalized, total: normalized.reduce((sum, item) => sum + item.quantity * item[priceField], 0) };
+};
+
 // Purchase Order (Stock IN)
 const createPurchaseOrder = async (req, res) => {
-    const { supplier, products, totalAmount } = req.body;
+    const { supplier, products } = req.body;
 
     try {
+        const supplierExists = await require('../models/Supplier').exists({ _id: supplier });
+        if (!supplierExists) return res.status(400).json({ message: 'Select a valid supplier' });
+        const validated = await validateOrderItems(products, 'costPrice');
+        if (validated.error) return res.status(400).json({ message: validated.error });
         const order = await PurchaseOrder.create({
             supplier,
-            products,
-            totalAmount,
+            products: validated.items,
+            totalAmount: validated.total,
             createdBy: req.user._id,
             status: 'pending' // Explictly set to pending
         });
@@ -37,24 +57,17 @@ const getPurchaseOrders = async (req, res) => {
 
 // Sales Order (Stock OUT)
 const createSalesOrder = async (req, res) => {
-    const { customerName, products, totalAmount } = req.body;
+    const { customerName, products } = req.body;
 
     try {
-        // NOTE: Stock check is now primarily handled in updateSalesStatus (completion).
-        // This allows creating pending orders for items out of stock, which can be fulfilled later.
-        /*
-        for (const item of products) {
-            const product = await Product.findById(item.product);
-            if (!product || product.quantity < item.quantity) {
-                return res.status(400).json({ message: `Insufficient stock for product ${product ? product.name : item.product}` });
-            }
-        }
-        */
+        if (!customerName?.trim()) return res.status(400).json({ message: 'Customer name is required' });
+        const validated = await validateOrderItems(products, 'sellingPrice');
+        if (validated.error) return res.status(400).json({ message: validated.error });
 
         const order = await SalesOrder.create({
-            customerName,
-            products,
-            totalAmount,
+            customerName: customerName.trim(),
+            products: validated.items,
+            totalAmount: validated.total,
             createdBy: req.user._id,
             status: 'pending' // Explicitly set to pending
         });
@@ -82,6 +95,7 @@ const updatePurchaseStatus = async (req, res) => {
     try {
         const { id } = req.params;
         const { status } = req.body;
+        if (!['completed', 'cancelled'].includes(status)) return res.status(400).json({ message: 'Status must be completed or cancelled' });
 
         const order = await PurchaseOrder.findById(id);
         if (!order) return res.status(404).json({ message: 'Order not found' });
@@ -94,18 +108,17 @@ const updatePurchaseStatus = async (req, res) => {
             // Update Stock & Create Logs
             for (const item of order.products) {
                 const product = await Product.findById(item.product);
-                if (product) {
-                    product.quantity += item.quantity;
-                    await product.save();
+                if (!product) return res.status(400).json({ message: 'A product on this order no longer exists' });
+                product.quantity += item.quantity;
+                await product.save();
 
-                    await StockLog.create({
-                        product: item.product,
-                        type: 'IN',
-                        quantity: item.quantity,
-                        reason: `Purchase Order Activation #${order._id}`,
-                        performedBy: req.user._id
-                    });
-                }
+                await StockLog.create({
+                    product: item.product,
+                    type: 'IN',
+                    quantity: item.quantity,
+                    reason: `Purchase Order Activation #${order._id}`,
+                    performedBy: req.user._id
+                });
             }
         }
 
@@ -122,6 +135,7 @@ const updateSalesStatus = async (req, res) => {
     try {
         const { id } = req.params;
         const { status } = req.body;
+        if (!['completed', 'cancelled'].includes(status)) return res.status(400).json({ message: 'Status must be completed or cancelled' });
 
         const order = await SalesOrder.findById(id);
         if (!order) return res.status(404).json({ message: 'Sales order not found' });
@@ -131,21 +145,30 @@ const updateSalesStatus = async (req, res) => {
         }
 
         if (status === 'completed') {
-            // Update Stock & Create Logs
+            const quantities = new Map();
             for (const item of order.products) {
-                const product = await Product.findById(item.product);
-                if (product) {
-                    product.quantity -= item.quantity;
-                    await product.save();
-
-                    await StockLog.create({
-                        product: item.product,
-                        type: 'OUT',
-                        quantity: item.quantity,
-                        reason: `Sales Order Completion #${order._id}`,
-                        performedBy: req.user._id
-                    });
+                const id = item.product.toString();
+                quantities.set(id, (quantities.get(id) || 0) + item.quantity);
+            }
+            const products = await Product.find({ _id: { $in: [...quantities.keys()] } });
+            if (products.length !== quantities.size) return res.status(400).json({ message: 'A product on this order no longer exists' });
+            for (const product of products) {
+                const requested = quantities.get(product._id.toString());
+                if (product.quantity < requested) {
+                    return res.status(400).json({ message: `Insufficient stock for ${product.name}. Available: ${product.quantity}, requested: ${requested}` });
                 }
+            }
+            for (const product of products) {
+                const quantity = quantities.get(product._id.toString());
+                product.quantity -= quantity;
+                await product.save();
+                await StockLog.create({
+                    product: product._id,
+                    type: 'OUT',
+                    quantity,
+                    reason: `Sales Order Completion #${order._id}`,
+                    performedBy: req.user._id
+                });
             }
         }
 
@@ -161,6 +184,7 @@ const updateSalesStatus = async (req, res) => {
 const getInvoice = async (req, res) => {
     try {
         const { type, id } = req.params; // type: 'sales' or 'purchase'
+        if (!['sales', 'purchase'].includes(type)) return res.status(400).json({ message: 'Invoice type must be sales or purchase' });
         let order;
 
         if (type === 'sales') {
@@ -186,8 +210,10 @@ const getInvoice = async (req, res) => {
 // Delete Purchase Order
 const deletePurchaseOrder = async (req, res) => {
     try {
-        const order = await PurchaseOrder.findByIdAndDelete(req.params.id);
+        const order = await PurchaseOrder.findById(req.params.id);
         if (!order) return res.status(404).json({ message: 'Purchase order not found' });
+        if (order.status === 'completed') return res.status(400).json({ message: 'Completed purchase orders cannot be deleted because they affect stock history' });
+        await order.deleteOne();
         res.json({ message: 'Purchase order deleted' });
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -197,8 +223,10 @@ const deletePurchaseOrder = async (req, res) => {
 // Delete Sales Order
 const deleteSalesOrder = async (req, res) => {
     try {
-        const order = await SalesOrder.findByIdAndDelete(req.params.id);
+        const order = await SalesOrder.findById(req.params.id);
         if (!order) return res.status(404).json({ message: 'Sales order not found' });
+        if (order.status === 'completed') return res.status(400).json({ message: 'Completed sales orders cannot be deleted because they affect stock history' });
+        await order.deleteOne();
         res.json({ message: 'Sales order deleted' });
     } catch (error) {
         res.status(500).json({ message: error.message });
