@@ -8,10 +8,10 @@ const Layout = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     return (
-        <div className="flex h-[100dvh] min-h-0 min-w-0 overflow-hidden bg-gray-50 transition-colors duration-300 dark:bg-dark-bg">
+        <div className="flex min-h-screen min-w-0 items-start bg-gray-50 transition-colors duration-300 dark:bg-dark-bg">
             <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                <header className="z-30 flex min-h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-white/95 px-3 shadow-sm backdrop-blur sm:px-5 dark:border-gray-700 dark:bg-dark-card/95">
+            <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+                <header className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-white/95 px-3 shadow-sm backdrop-blur sm:px-5 dark:border-gray-700 dark:bg-dark-card/95">
                     <div className="flex min-w-0 items-center">
                     <button
                         type="button"
@@ -32,7 +32,7 @@ const Layout = () => {
                         <span>Stay in control</span>
                     </div>
                 </header>
-                <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3 sm:p-5 lg:p-7">
+                <main className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
                     <Outlet />
                 </main>
                 <AppFooter />

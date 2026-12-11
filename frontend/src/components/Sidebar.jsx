@@ -93,7 +93,7 @@ const Sidebar = ({ mobileOpen, onClose }) => {
 
     return (
         <>
-            <aside className="hidden h-screen w-64 shrink-0 border-r border-gray-200 dark:border-gray-700 md:block md:h-[100dvh]">
+            <aside className="sticky top-0 hidden h-screen w-64 shrink-0 self-start border-r border-gray-200 dark:border-gray-700 md:block md:h-[100dvh]">
                 <Panel />
             </aside>
             {mobileOpen && (
