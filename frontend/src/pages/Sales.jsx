@@ -3,12 +3,14 @@ import API from '../services/api';
 import { Plus, FileText, TrendingUp, X, Check, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import DataLoading from '../components/DataLoading';
 
 const Sales = () => {
 
     const { user } = useAuth();
     const [orders, setOrders] = useState([]);
     const [products, setProducts] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [formData, setFormData] = useState({
         customerName: '',
@@ -30,6 +32,8 @@ const Sales = () => {
             setProducts(productsRes.data);
         } catch (error) {
             console.error("Failed to fetch data", error);
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -145,6 +149,11 @@ const Sales = () => {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                        {isLoading ? (
+                            <tr><td colSpan="5"><DataLoading message="Loading sales orders..." /></td></tr>
+                        ) : orders.length === 0 ? (
+                            <tr><td colSpan="5" className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">No sales orders yet. Create one to get started.</td></tr>
+                        ) : null}
                         {orders.map((order) => (
                             <tr key={order._id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                                 <td className="px-6 py-4 font-mono text-xs">{order._id.substring(0, 8)}...</td>

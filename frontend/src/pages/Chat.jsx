@@ -2,12 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import API from '../services/api';
 import { motion } from 'framer-motion';
 import { Send, Bot, User, Trash2 } from 'lucide-react';
+import DataLoading from '../components/DataLoading';
 
 const Chat = () => {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
     const messagesEndRef = useRef(null);
     const [loading, setLoading] = useState(false);
+    const [historyLoading, setHistoryLoading] = useState(true);
 
     useEffect(() => {
         fetchHistory();
@@ -23,6 +25,8 @@ const Chat = () => {
             setMessages(data);
         } catch (error) {
             console.error("Failed to load chat history");
+        } finally {
+            setHistoryLoading(false);
         }
     };
 
@@ -84,7 +88,9 @@ const Chat = () => {
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {messages.length === 0 && (
+                {historyLoading ? (
+                    <DataLoading message="Loading conversation..." />
+                ) : messages.length === 0 && (
                     <div className="text-center text-gray-400 mt-10">
                         <Bot size={48} className="mx-auto mb-4 opacity-50" />
                         <p>Hello! How can I help you with the inventory today?</p>

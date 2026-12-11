@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import userService from '../services/userService';
 import { UserCheck, UserX, Trash2, User, Mail, CheckCircle, XCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
+import DataLoading from '../components/DataLoading';
 
 const UserManagement = () => {
     const [users, setUsers] = useState([]);
@@ -73,6 +74,7 @@ const UserManagement = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                            {loading && <tr><td colSpan="4"><DataLoading message="Loading users..." /></td></tr>}
                             {users.map((user) => (
                                 <motion.tr
                                     key={user._id}

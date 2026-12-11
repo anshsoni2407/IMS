@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import DataLoading from '../components/DataLoading';
 import {
     BarChart,
     Bar,
@@ -41,7 +42,7 @@ const Reports = () => {
         fetchData();
     }, []);
 
-    if (loading) return <div className="p-8">Loading Report...</div>;
+    if (loading) return <DataLoading message="Loading reports..." />;
 
     return (
         <div className="space-y-8 max-w-6xl mx-auto">

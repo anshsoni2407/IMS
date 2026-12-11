@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import DataLoading from '../components/DataLoading';
 import {
     BarChart,
     Bar,
@@ -63,7 +64,7 @@ const Dashboard = () => {
         </motion.div>
     );
 
-    if (loading) return <div className="p-8">Loading Dashboard...</div>;
+    if (loading) return <DataLoading message="Loading dashboard..." />;
 
     return (
         <div className="space-y-8">

@@ -3,6 +3,7 @@ import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, X, Barcode } from 'lucide-react';
+import DataLoading from '../components/DataLoading';
 
 const Products = () => {
     const { user } = useAuth();
@@ -127,6 +128,11 @@ const Products = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                            {loading ? (
+                                <tr><td colSpan={user.role === 'admin' || user.role === 'inventory_manager' || user.role === 'inventory_managerr' ? 6 : 5}><DataLoading message="Loading products..." /></td></tr>
+                            ) : filteredProducts.length === 0 ? (
+                                <tr><td colSpan={user.role === 'admin' || user.role === 'inventory_manager' || user.role === 'inventory_managerr' ? 6 : 5} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">No products found.</td></tr>
+                            ) : null}
                             {filteredProducts.map((product) => (
                                 <tr key={product._id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                                     <td className="px-6 py-4">

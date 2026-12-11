@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import API from '../services/api';
 import { Plus, Edit2, Trash2, X, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import DataLoading from '../components/DataLoading';
 
 const Suppliers = () => {
     const [suppliers, setSuppliers] = useState([]);
@@ -64,6 +65,7 @@ const Suppliers = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {loading && <div className="col-span-full"><DataLoading message="Loading suppliers..." /></div>}
                 {suppliers.map((supplier) => (
                     <motion.div
                         key={supplier._id}
