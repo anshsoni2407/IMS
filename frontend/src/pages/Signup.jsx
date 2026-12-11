@@ -4,11 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import API from '../services/api';
 import { motion } from 'framer-motion';
 import { User, Lock, Mail, ArrowRight, ArrowLeft } from 'lucide-react';
-import MagicCursor from '../components/MagicCursor';
-
 import InteractiveBlobs from '../components/InteractiveBlobs';
 
 import CustomCursor from '../components/CustomCursor';
+import AppFooter from '../components/AppFooter';
 
 const Signup = () => {
     const [name, setName] = useState('');
@@ -30,20 +29,21 @@ const Signup = () => {
     };
 
     return (
-        <div className="min-h-screen flex bg-white dark:bg-dark-bg transition-all duration-700 overflow-hidden [&_*]:cursor-none" style={{ cursor: 'none' }}>
+        <div className="flex min-h-[100svh] w-full flex-col overflow-x-hidden overflow-y-auto bg-white transition-all duration-700 dark:bg-dark-bg">
             <CustomCursor />
+            <div className="relative flex flex-1 flex-col lg:flex-row">
 
             {/* Floating Back Button */}
             <Link
                 to="/"
-                className="absolute top-8 left-8 z-50 flex items-center space-x-2 px-4 py-2 rounded-full transition-all duration-500 backdrop-blur-md border bg-white/50 dark:bg-black/30 border-gray-200 dark:border-slate-800 text-gray-600 dark:text-slate-400 hover:bg-white dark:hover:bg-black/50 hover:text-primary-600 dark:hover:text-white"
+                className="absolute left-4 top-4 z-50 flex items-center space-x-2 rounded-full border border-gray-200 bg-white/80 px-3 py-2 text-gray-600 shadow-sm backdrop-blur-md transition-all duration-300 hover:text-primary-600 dark:border-slate-800 dark:bg-black/60 dark:text-slate-300 dark:hover:text-white sm:left-6 sm:top-6 sm:px-4 lg:left-8 lg:top-8"
             >
                 <ArrowLeft size={18} />
                 <span className="text-sm font-bold">Back</span>
             </Link>
 
             {/* Left Side: Interactive Blobs Mascot */}
-            <div className="hidden lg:flex lg:w-1/2 flex-col items-center justify-center p-12 relative bg-white dark:bg-dark-card border-r border-gray-100 dark:border-gray-800">
+            <div className="relative hidden flex-col items-center justify-center border-r border-gray-100 bg-white p-12 dark:border-gray-800 dark:bg-dark-card lg:flex lg:w-1/2">
                 <div
                     className="absolute top-12 left-12 flex items-center space-x-2 opacity-0 pointer-events-none"
                 >
@@ -64,9 +64,9 @@ const Signup = () => {
             </div>
 
             {/* Right Side: Signup Form */}
-            <div className="flex-1 flex flex-col items-center justify-center p-8 lg:p-16 relative bg-gray-50 dark:bg-dark-bg">
+            <div className="relative flex min-h-[calc(100svh-4rem)] min-w-0 w-full flex-1 flex-col items-center justify-start bg-gray-50 px-5 pb-10 pt-24 dark:bg-dark-bg sm:px-8 sm:pt-28 lg:min-h-[100svh] lg:justify-center lg:px-16 lg:py-16">
                 {/* Mobile Logo */}
-                <div className="lg:hidden absolute top-8 left-8 flex items-center space-x-2">
+                <div className="absolute right-4 top-4 flex items-center space-x-2 sm:right-6 sm:top-6 lg:hidden">
                     <div className="bg-primary-600 p-2 rounded-lg">
                         <User className="text-white" size={20} />
                     </div>
@@ -76,10 +76,10 @@ const Signup = () => {
                 <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="max-w-md w-full"
+                    className="w-full min-w-0 max-w-md"
                 >
-                    <div className="mb-10 text-center lg:text-left">
-                        <h2 className="text-4xl font-extrabold bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent">
+                    <div className="mb-7 text-center lg:mb-10 lg:text-left">
+                        <h2 className="text-3xl font-extrabold bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent sm:text-4xl">
                             Get Started
                         </h2>
                         <p className="text-gray-500 dark:text-gray-400 mt-2 text-lg">Create your account to join the team</p>
@@ -142,7 +142,7 @@ const Signup = () => {
                         </button>
                     </form>
 
-                    <div className="mt-10 text-center text-sm">
+                    <div className="mt-8 text-center text-sm">
                         <p className="text-gray-500 dark:text-gray-400">
                             Already have an account?{' '}
                             <Link to="/login" className="text-primary-600 hover:text-primary-700 font-bold ml-1">
@@ -152,11 +152,9 @@ const Signup = () => {
                     </div>
                 </motion.div>
 
-                {/* Mobile Mascot View */}
-                <div className="lg:hidden mt-12 scale-75">
-                    <InteractiveBlobs />
-                </div>
             </div>
+            </div>
+            <AppFooter />
         </div>
     );
 };
