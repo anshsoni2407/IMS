@@ -26,9 +26,24 @@ router.route('/purchase/status/:id')
     .put(protect, authorize('admin', 'inventory_manager'), updatePurchaseStatus);
 
 // Sales Routes (Stock OUT) - Admin & Sales
-router.route('/sales')
-    .post(protect, authorize('admin', 'sales', 'sales team', 'inventory_manager', 'inventory_managerr'), createSalesOrder)
-    .get(protect, authorize('admin', 'inventory_manager', 'inventory_managerr', 'sales', 'sales team'), getSalesOrders);
+router
+  .route("/sales")
+  .post(
+    protect,
+    authorize("admin", "sales", "sales team", "inventory_manager", "staff"),
+    createSalesOrder,
+  )
+  .get(
+    protect,
+    authorize(
+      "admin",
+      "inventory_manager",
+      "inventory_managerr",
+      "sales",
+      "sales team",
+    ),
+    getSalesOrders,
+  );
 
 router.route('/sales/:id')
     .delete(protect, authorize('admin', 'inventory_manager', 'inventory_managerr', 'sales', 'sales team'), deleteSalesOrder);
