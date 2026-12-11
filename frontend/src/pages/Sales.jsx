@@ -10,6 +10,8 @@ const Sales = () => {
     const { user } = useAuth();
     const [orders, setOrders] = useState([]);
     const [products, setProducts] = useState([]);
+    const [isProductsLoading, setIsProductsLoading] = useState(true);
+    const [productsError, setProductsError] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [formData, setFormData] = useState({
@@ -23,17 +25,29 @@ const Sales = () => {
     }, [user]);
 
     const fetchData = async () => {
+        const [ordersResult] = await Promise.allSettled([
+            API.get('/orders/sales'),
+            fetchProducts(),
+        ]);
+        if (ordersResult.status === 'fulfilled') {
+            setOrders(ordersResult.value.data);
+        } else {
+            console.error("Failed to fetch sales orders", ordersResult.reason);
+        }
+        setIsLoading(false);
+    };
+
+    const fetchProducts = async () => {
+        setIsProductsLoading(true);
+        setProductsError(false);
         try {
-            const [ordersRes, productsRes] = await Promise.all([
-                API.get('/orders/sales'),
-                API.get('/products')
-            ]);
-            setOrders(ordersRes.data);
-            setProducts(productsRes.data);
+            const { data } = await API.get('/products');
+            setProducts(Array.isArray(data) ? data : []);
         } catch (error) {
-            console.error("Failed to fetch data", error);
+            console.error("Failed to fetch products", error);
+            setProductsError(true);
         } finally {
-            setIsLoading(false);
+            setIsProductsLoading(false);
         }
     };
 
@@ -230,6 +244,16 @@ const Sales = () => {
                                             + Add Item
                                         </button>
                                     </div>
+                                    {isProductsLoading && <p className="text-xs text-gray-500 dark:text-gray-400">Loading products…</p>}
+                                    {productsError && (
+                                        <div className="flex items-center justify-between text-xs text-red-600 dark:text-red-400">
+                                            <span>Could not load products.</span>
+                                            <button type="button" onClick={fetchProducts} className="underline">Retry</button>
+                                        </div>
+                                    )}
+                                    {!isProductsLoading && !productsError && products.length === 0 && (
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">No products are available. Please ask a manager to add products.</p>
+                                    )}
                                     {formData.products.map((item, index) => (
                                         <div key={index} className="flex space-x-2 items-start bg-gray-50 dark:bg-gray-800/50 p-2 rounded-lg">
                                             <div className="flex-1">
@@ -237,9 +261,10 @@ const Sales = () => {
                                                     className="w-full p-2 text-sm rounded-lg border dark:bg-gray-800 dark:text-white"
                                                     value={item.product}
                                                     onChange={(e) => handleProductChange(index, 'product', e.target.value)}
+                                                    disabled={isProductsLoading || productsError || products.length === 0}
                                                     required
                                                 >
-                                                    <option value="">Select Product</option>
+                                                    <option value="">{isProductsLoading ? 'Loading products…' : productsError ? 'Products unavailable' : products.length === 0 ? 'No products available' : 'Select Product'}</option>
                                                     {products.map(p => <option key={p._id} value={p._id}>{p.name} (Stock: {p.quantity})</option>)}
                                                 </select>
                                             </div>

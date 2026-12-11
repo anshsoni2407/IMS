@@ -41,6 +41,7 @@ router
       "inventory_managerr",
       "sales",
       "sales team",
+      "staff",
     ),
     getSalesOrders,
   );
