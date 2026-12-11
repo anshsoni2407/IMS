@@ -142,6 +142,7 @@ const forgotPassword = async (req, res) => {
                 html: `<p>A password reset was requested for your account.</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 10 minutes.</p>`
             });
         } catch (mailError) {
+            console.error('Password reset email delivery failed:', mailError.message);
             user.resetPasswordToken = undefined;
             user.resetPasswordExpire = undefined;
             await user.save({ validateBeforeSave: false });

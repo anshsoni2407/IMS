@@ -1,20 +1,19 @@
-require("dotenv").config({
-  path: require("path").resolve(__dirname, "../.env"),
-});
+require("dotenv").config({ path: require("path").resolve(__dirname, "../.env") });
 const nodemailer = require("nodemailer");
 
 const testEmail = async () => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.log("MISSING_CREDENTIALS: Please fill in .env first.");
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !process.env.EMAIL_FROM || (!process.env.EMAIL_SERVICE && !process.env.EMAIL_HOST)) {
+    console.log("MISSING_CONFIGURATION: Set EMAIL_USER, EMAIL_PASS, EMAIL_FROM, and EMAIL_SERVICE or EMAIL_HOST in backend/.env.");
     process.exit(1);
   }
 
   const transporter = nodemailer.createTransport({
-    service: process.env.EMAIL_SERVICE,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
+    ...(process.env.EMAIL_SERVICE ? { service: process.env.EMAIL_SERVICE } : {
+      host: process.env.EMAIL_HOST,
+      port: Number(process.env.EMAIL_PORT || 587),
+      secure: process.env.EMAIL_SECURE === "true",
+    }),
+    auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
   });
 
   const mailOptions = {
@@ -25,7 +24,7 @@ const testEmail = async () => {
   };
 
   try {
-    console.log(`Attempting to send email from ${process.env.EMAIL_USER}...`);
+    console.log(`Attempting SMTP delivery using ${process.env.EMAIL_SERVICE || process.env.EMAIL_HOST}...`);
     await transporter.sendMail(mailOptions);
     console.log("SUCCESS: Email sent successfully!");
   } catch (error) {
