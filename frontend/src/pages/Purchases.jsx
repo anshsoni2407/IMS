@@ -126,7 +126,7 @@ const Purchases = () => {
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Purchase Orders</h1>
                     <p className="text-gray-500 dark:text-gray-400">Manage stock replenishment</p>
@@ -206,12 +206,12 @@ const Purchases = () => {
 
             <AnimatePresence>
                 {isModalOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-4">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
-                            className="bg-white dark:bg-dark-card rounded-2xl w-full max-w-2xl shadow-2xl p-6"
+                            className="max-h-[calc(100dvh-1rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:p-6 dark:bg-dark-card"
                         >
                             <h3 className="text-xl font-bold mb-6 dark:text-white">Create Purchase Order</h3>
                             <form onSubmit={handleCreateOrder} className="space-y-4">
@@ -237,8 +237,8 @@ const Purchases = () => {
                                         </button>
                                     </div>
                                     {formData.products.map((item, index) => (
-                                        <div key={index} className="flex space-x-2 items-start bg-gray-50 dark:bg-gray-800/50 p-2 rounded-lg">
-                                            <div className="flex-1">
+                                        <div key={index} className="grid grid-cols-2 items-start gap-2 rounded-lg bg-gray-50 p-2 dark:bg-gray-800/50 sm:grid-cols-[minmax(0,1fr)_5rem_6rem_auto]">
+                                            <div className="col-span-2 min-w-0 sm:col-span-1">
                                                 <select
                                                     className="w-full p-2 text-sm rounded-lg border dark:bg-gray-800 dark:text-white"
                                                     value={item.product}
@@ -249,7 +249,7 @@ const Purchases = () => {
                                                     {products.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
                                                 </select>
                                             </div>
-                                            <div className="w-20">
+                                            <div className="w-full sm:w-20">
                                                 <input
                                                     type="number"
                                                     className="w-full p-2 text-sm rounded-lg border dark:bg-gray-800 dark:text-white"
@@ -260,7 +260,7 @@ const Purchases = () => {
                                                     min="1"
                                                 />
                                             </div>
-                                            <div className="w-24">
+                                            <div className="w-full sm:w-24">
                                                 <input
                                                     type="number"
                                                     className="w-full p-2 text-sm rounded-lg border dark:bg-gray-800 dark:text-white"
@@ -274,7 +274,7 @@ const Purchases = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => removeProductRow(index)}
-                                                    className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
+                                                    className="col-span-2 justify-self-end rounded-lg p-2 text-red-500 transition hover:bg-red-50 dark:hover:bg-red-900/20 sm:col-span-1 sm:justify-self-auto"
                                                 >
                                                     <X size={16} />
                                                 </button>

@@ -98,7 +98,7 @@ const Landing = () => {
                         <span className="text-xl font-bold">InventoPro</span>
                     </div>
                     <div className="text-gray-400 text-sm">
-                        © 2024 InventoPro. All rights reserved.
+                        All rights reserved by AnshSoni © 2025
                     </div>
                 </div>
             </div>

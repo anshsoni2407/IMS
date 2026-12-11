@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { User, Lock, ArrowRight, ArrowLeft } from 'lucide-react';
 import CuteLamp from '../components/CuteLamp';
 import CustomCursor from '../components/CustomCursor';
+import AppFooter from '../components/AppFooter';
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -27,13 +28,14 @@ const Login = () => {
     };
 
     return (
-        <div className={`min-h-screen flex bg-white dark:bg-dark-bg transition-all duration-700 overflow-hidden ${!isLampOn ? 'grayscale-[0.5]' : ''}`} style={{ cursor: 'none' }}>
+        <div className={`flex min-h-[100svh] w-full flex-col overflow-x-hidden overflow-y-auto bg-white transition-all duration-700 dark:bg-dark-bg ${!isLampOn ? 'grayscale-[0.5]' : ''}`}>
             <CustomCursor />
+            <div className="flex flex-1 flex-col lg:flex-row">
 
             {/* Floating Back Button */}
             <Link
                 to="/"
-                className={`absolute top-8 left-8 z-50 flex items-center space-x-2 px-4 py-2 rounded-full transition-all duration-500 backdrop-blur-md border ${isLampOn
+                className={`absolute left-4 top-4 z-50 flex items-center space-x-2 rounded-full border px-3 py-2 transition-all duration-500 backdrop-blur-md sm:left-6 sm:top-6 sm:px-4 lg:left-8 lg:top-8 ${isLampOn
                     ? 'bg-white/50 border-gray-200 text-gray-600 hover:bg-white hover:text-primary-600'
                     : 'bg-black/30 border-slate-800 text-slate-400 hover:bg-black/50 hover:text-white'
                     }`}
@@ -43,7 +45,7 @@ const Login = () => {
             </Link>
 
             {/* Left Side: Cute Lamp Mascot */}
-            <div className={`hidden lg:flex lg:w-1/2 flex-col items-center justify-center p-12 relative transition-all duration-700 ${isLampOn ? 'bg-white dark:bg-dark-card' : 'bg-slate-950'}`}>
+            <div className={`relative hidden flex-col items-center justify-center p-12 transition-all duration-700 lg:flex lg:w-1/2 ${isLampOn ? 'bg-white dark:bg-dark-card' : 'bg-slate-950'}`}>
                 <div className="absolute top-12 left-12 flex items-center space-x-2 z-20 opacity-0 pointer-events-none">
                     {/* Hide the old logo placement to avoid overlap with back button */}
                     <div className="bg-primary-600 p-2 rounded-lg shadow-lg">
@@ -63,7 +65,7 @@ const Login = () => {
             </div>
 
             {/* Right Side: Login Form */}
-            <div className={`flex-1 flex flex-col items-center justify-center p-8 lg:p-16 relative transition-all duration-1000 ${isLampOn ? 'bg-gray-50 dark:bg-dark-bg' : 'bg-black'}`}>
+            <div className={`relative flex min-h-[calc(100svh-4rem)] flex-1 flex-col items-center justify-center px-5 pb-8 pt-24 transition-all duration-1000 sm:px-10 lg:px-16 lg:py-12 ${isLampOn ? 'bg-gray-50 dark:bg-dark-bg' : 'bg-black'}`}>
                 {/* Global Glow Effect */}
                 <AnimatePresence>
                     {isLampOn && (
@@ -77,7 +79,7 @@ const Login = () => {
                 </AnimatePresence>
 
                 {/* Mobile Logo */}
-                <div className="lg:hidden absolute top-8 left-8 flex items-center space-x-2">
+                <div className="absolute right-4 top-4 flex items-center space-x-2 sm:right-6 sm:top-6 lg:hidden">
                     <div className="bg-primary-600 p-2 rounded-lg">
                         <User className="text-white" size={20} />
                     </div>
@@ -91,10 +93,10 @@ const Login = () => {
                             initial={{ opacity: 0, scale: 0.9, x: 20 }}
                             animate={{ opacity: 1, scale: 1, x: 0 }}
                             transition={{ duration: 0.6, type: "spring", stiffness: 100 }}
-                            className="max-w-md w-full z-10"
+                            className="z-10 w-full max-w-md"
                         >
-                            <div className="mb-10 text-center lg:text-left">
-                                <h2 className="text-4xl font-extrabold bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent">
+                            <div className="mb-7 text-center lg:mb-10 lg:text-left">
+                                <h2 className="text-3xl font-extrabold bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent sm:text-4xl">
                                     Hello Again
                                 </h2>
                                 <p className="text-gray-500 dark:text-gray-400 mt-2 text-lg">Enter your details to access your account</p>
@@ -110,7 +112,7 @@ const Login = () => {
                                 </motion.div>
                             )}
 
-                            <form onSubmit={handleSubmit} className="space-y-6">
+                            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
                                 <div className="relative">
                                     <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                                     <input
@@ -150,7 +152,7 @@ const Login = () => {
                                 </button>
                             </form>
 
-                            <div className="mt-10 text-center text-sm space-y-6">
+                            <div className="mt-8 space-y-5 text-center text-sm">
                                 <p className="text-gray-500 dark:text-gray-400">
                                     Don't have an account?{' '}
                                     <Link to="/signup" className="font-bold ml-1 text-primary-600 hover:text-primary-700">
@@ -170,10 +172,12 @@ const Login = () => {
                 </AnimatePresence>
 
                 {/* Mobile Mascot View */}
-                <div className="lg:hidden mt-8 scale-75">
+                <div className="mt-6 h-64 w-full max-w-sm shrink-0 lg:hidden">
                     <CuteLamp onToggle={setIsLampOn} initialOn={false} />
                 </div>
             </div>
+            </div>
+            <AppFooter dark={!isLampOn} />
         </div>
     );
 };
